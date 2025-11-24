@@ -1,0 +1,57 @@
+﻿@page "/edit-expense/{Id:int}"
+@inherits ExpenseUpdatecs
+@rendermode InteractiveServer
+
+<h3>Edit</h3>
+
+@if (expense == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="@expense" OnValidSubmit="ShowConfirmModal" FormName="Edit">
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
+        
+        <div class="mb-3">
+            <label>Title</label>
+            <InputText @bind-Value="expense.Title" class="form-control"/>
+        </div>
+
+        <div class="mb-3">
+            <label>Description</label>
+            <InputText @bind-Value="expense.Description" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Amount (Rs.)</label>
+            <InputNumber @bind-Value="expense.Amount" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Category</label>
+            <InputSelect @bind-Value="expense.Category" class="form-control">
+                @foreach (var category in Enum.GetValues(typeof(Models.ExpenseCategory)))
+                {
+                    <option value="@category">@category</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Date</label>
+            <InputDate @bind-Value="expense.Date" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">SaveChanges</button>
+        <button type="button" class="btn btn-secondary mt-3" @onclick="OnCancel">Cancel</button>
+
+        
+    </EditForm>
+    <ConfirmModal @ref="confirmModal"
+                  Title="Confirm Save"
+                  Message="Are you sure you want to save these changes?"
+                  OnConfirm="HandleConfirm" />
+}
+

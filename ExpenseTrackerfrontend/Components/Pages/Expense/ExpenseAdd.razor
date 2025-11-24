@@ -1,0 +1,75 @@
+﻿@page "/add-expense"
+
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+@inject ExpenseTrackerfrontend.Services.IExpense ExpenseService
+@inject Blazored.Toast.Services.IToastService ToastService
+@inject NavigationManager NavigationManager
+
+
+<h3>Add Expense</h3>
+
+<div class="card p-3" style="min-width:600px;">
+    <EditForm Model="@expense" OnValidSubmit="AddExpenseAsync" formname="add-form">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label>Title</label>
+            <InputText @bind-Value="expense.Title" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>Description</label>
+            <InputText @bind-Value="expense.Description" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Amount (Rs.)</label>
+            <InputNumber @bind-Value="expense.Amount" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label>Category</label>
+            <InputSelect @bind-Value="expense.Category" class="form-control">
+                <option value="">--Select--</option>
+                @foreach (var cat in Enum.GetValues(typeof(Models.ExpenseCategory)))
+                {
+                    <option value="@cat">@cat</option>
+                }
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label>Date</label>
+            <InputDate @bind-Value="expense.Date" class="form-control" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Expense</button>
+        <button type="button" class="btn btn-secondary ms-2" @onclick="GoBack">Cancel</button>
+    </EditForm>
+</div>
+
+
+@code {
+    private Models.ExpenseModel expense = new();
+   
+
+    private async Task AddExpenseAsync()
+    {
+        try
+        {
+            await ExpenseService.AddExpenseAsync(expense);
+            ToastService.ShowSuccess("Expense added successfully!");
+            NavigationManager.NavigateTo("/expenses", true); // force reload
+        }
+        catch (Exception ex)
+        {
+            ToastService.ShowError($"Failed to add expense: {ex.Message}");
+        }
+    }
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/expenses");
+    }
+}

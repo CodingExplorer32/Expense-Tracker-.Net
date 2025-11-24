@@ -1,0 +1,30 @@
+﻿@page "/login"
+@inherits LoginBase
+@rendermode InteractiveServer
+
+    <h3>Login</h3>
+    <EditForm Model="@loginModel" FormName="LoginForm" OnValidSubmit="HandleLogin">
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
+        <div>
+            <label>Email:</label>
+            <InputText @bind-Value="loginModel.Email" class="form-control"></InputText>
+        </div>
+    <div>
+         <label>Password:</label>
+        <InputText @bind-Value="loginModel.Password" class="form-control" />
+    </div>
+    <button class="btn btn-primary mt-3">Login</button>
+</EditForm>
+
+@if (!string.IsNullOrEmpty(message))
+{
+    <p class="text-danger">@message</p>
+}
+
+
+        
+
+ 
+
+

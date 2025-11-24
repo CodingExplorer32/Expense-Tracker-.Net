@@ -1,0 +1,89 @@
+﻿@page "/"
+@using Blazored.Toast.Services
+@using ExpenseTrackerfrontend.Models
+@using ExpenseTrackerfrontend.Services
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+@inject IToastService ToastService
+@rendermode InteractiveServer
+
+<h3>Register</h3>
+
+<EditForm Model="@registerModel" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>First Name:</label>
+        <InputText @bind-Value="registerModel.FirstName" class="form-control" />
+    </div>
+
+    <div>
+        <label>Last Name:</label>
+        <InputText @bind-Value="registerModel.LastName" class="form-control" />
+    </div>
+
+    <div>
+        <label>Date of Birth:</label>
+        <InputDate @bind-Value="registerModel.DateofBirth" class="form-control" />
+    </div>
+
+    <div>
+        <label>Gender:</label>
+        <InputSelect @bind-Value="registerModel.Gender" class="form-control">
+            <option value="">Select</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Others">Others</option>
+        </InputSelect>
+    </div>
+
+    <div>
+        <label>Email:</label>
+        <InputText @bind-Value="registerModel.Email" class="form-control" />
+    </div>
+
+    <div>
+        <label>Password:</label>
+        <InputText @bind-Value="registerModel.Password" type="password" class="form-control" />
+    </div>
+
+    <div>
+        <label>Confirm Password:</label>
+        <InputText @bind-Value="registerModel.ConfirmPassword" type="password" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Register</button>
+
+    <div class="mt-2">
+        <p>Already have an account?</p>
+        <button type="button" class="btn btn-link" @onclick="HandleClick">Login</button>
+    </div>
+
+</EditForm>
+
+@code {
+    private RegisterModel registerModel = new();
+
+    private async Task HandleValidSubmit()
+    {
+        var response = await AuthService.Register(registerModel);
+
+        if (response)
+        {
+            ToastService.ShowSuccess("Registered Successfully");
+
+            NavigationManager.NavigateTo("/login");
+        }
+        else
+        {
+            ToastService.ShowError("Registration Failed");
+            Console.WriteLine("Register failed.");
+        }
+    }
+    public void HandleClick()
+    {
+
+        NavigationManager.NavigateTo("/login");
+    }
+}
